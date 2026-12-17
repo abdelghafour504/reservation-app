@@ -1,0 +1,193 @@
+﻿@model ReservationApp.Models.Reservation
+
+@{
+    ViewData["Title"] = "Détails de la réservation";
+
+    var duree = (Model.DateFin.Date - Model.DateDebut.Date).Days;
+}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-primary text-white py-3">
+                    <h3 class="mb-0">
+                        Détails de la réservation
+                    </h3>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="mb-4">
+                        <h5 class="text-muted">Réservation N° @Model.Id</h5>
+
+                        @switch (Model.Statut)
+                        {
+                            case ReservationApp.Models.StatutReservation.EnAttente:
+                                <span class="badge bg-warning text-dark fs-6">
+                                    En attente
+                                </span>
+                                break;
+
+                            case ReservationApp.Models.StatutReservation.Confirmee:
+                                <span class="badge bg-success fs-6">
+                                    Confirmée
+                                </span>
+                                break;
+
+                            case ReservationApp.Models.StatutReservation.Annulee:
+                                <span class="badge bg-danger fs-6">
+                                    Annulée
+                                </span>
+                                break;
+                        }
+                    </div>
+
+                    <hr />
+
+                    <h5 class="mb-3">Informations sur l'établissement</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-sm-5 text-muted">
+                            Établissement :
+                        </div>
+
+                        <div class="col-sm-7 fw-bold">
+                            @(Model.Ressource?.Etablissement?.Nom ?? "Non disponible")
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-sm-5 text-muted">
+                            Ressource :
+                        </div>
+
+                        <div class="col-sm-7 fw-bold">
+                            @(Model.Ressource?.Nom ?? "Non disponible")
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <h5 class="mb-3">Informations sur la réservation</h5>
+
+                    @if (Model.Ressource?.Etablissement?.Type == ReservationApp.Models.TypeEtablissement.SalleSport)
+                    {
+                        <div class="row mb-3">
+                            <div class="col-sm-5 text-muted">
+                                Nombre de séances :
+                            </div>
+
+                            <div class="col-sm-7">
+                                @Model.Seances.Count
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-sm-5 text-muted">
+                                Séances réservées :
+                            </div>
+
+                            <div class="col-sm-7">
+                                @if (Model.Seances.Any())
+                                {
+                                    <ul class="list-unstyled mb-0">
+                                        @foreach (var seance in Model.Seances.OrderBy(s => s.Date).ThenBy(s => s.HeureDebut))
+                                        {
+                                            <li class="mb-1">
+                                                <strong>@seance.Date.ToString("dd/MM/yyyy")</strong>
+                                                : @seance.HeureDebut.ToString(@"hh\:mm") - @seance.HeureFin.ToString(@"hh\:mm")
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Aucune séance</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row mb-3">
+                            <div class="col-sm-5 text-muted">
+                                Date d'arrivée :
+                            </div>
+
+                            <div class="col-sm-7">
+                                @Model.DateDebut.ToString("dd/MM/yyyy")
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-sm-5 text-muted">
+                                Date de départ :
+                            </div>
+
+                            <div class="col-sm-7">
+                                @Model.DateFin.ToString("dd/MM/yyyy")
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-sm-5 text-muted">
+                                Durée :
+                            </div>
+
+                            <div class="col-sm-7">
+                                @duree nuit(s)
+                            </div>
+                        </div>
+                    }
+
+                    <hr />
+
+                    <div class="row mb-4">
+                        <div class="col-sm-5 text-muted">
+                            Prix total :
+                        </div>
+
+                        <div class="col-sm-7">
+                            <h4 class="text-primary fw-bold">
+                                @Model.PrixTotal.ToString("N2") MAD
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+
+                        <a asp-controller="Reservations"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            Retour aux réservations
+                        </a>
+
+                        @if (Model.Statut == ReservationApp.Models.StatutReservation.EnAttente)
+                        {
+                            <form asp-controller="Reservations"
+                                  asp-action="Cancel"
+                                  asp-route-id="@Model.Id"
+                                  method="post"
+                                  onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+                                    Annuler la réservation
+                                </button>
+                            </form>
+                        }
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

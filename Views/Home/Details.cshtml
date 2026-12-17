@@ -1,0 +1,94 @@
+﻿@model Etablissement
+@using ReservationApp.Models
+
+@{
+    ViewData["Title"] = Model.Nom;
+
+    bool sport = Model.Type == TypeEtablissement.SalleSport;
+    bool anonyme = !(User.Identity?.IsAuthenticated ?? false);
+    bool peutReserver = anonyme || User.IsInRole("Client");
+}
+
+<p>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">&larr; Retour aux établissements</a>
+</p>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        @if (!string.IsNullOrWhiteSpace(Model.PhotoUrl))
+        {
+            <img src="@Model.PhotoUrl" alt="@Model.Nom" class="img-fluid rounded-3 shadow-sm w-100"
+                 style="max-height:320px; object-fit:cover;" />
+        }
+        else
+        {
+            <div class="bg-primary-subtle rounded-3 d-flex align-items-center justify-content-center"
+                 style="height:260px;">
+                <span class="display-1 fw-bold text-primary">
+                    @(Model.Nom.Length > 0 ? Model.Nom.Substring(0, 1).ToUpper() : "?")
+                </span>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-7">
+        <span class="badge bg-primary mb-2">@Model.Type.Libelle()</span>
+        <h1 class="h2">@Model.Nom</h1>
+        <p class="text-muted mb-3">@Model.Ville</p>
+
+        <p>
+            @(string.IsNullOrWhiteSpace(Model.Description)
+                ? "Aucune description disponible."
+                : Model.Description)
+        </p>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">@(sport ? "Cours et salles disponibles" : "Chambres et suites disponibles")</h2>
+
+@if (!Model.Ressources.Any())
+{
+    <div class="alert alert-info">Aucune ressource n'est encore disponible pour cet établissement.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Nom</th>
+                    <th>@(sport ? "Places par créneau" : "Capacité (personnes)")</th>
+                    <th>@(sport ? "Prix par séance" : "Prix par nuit")</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Ressources.OrderBy(x => x.Nom))
+                {
+                    <tr>
+                        <td class="fw-semibold">@r.Nom</td>
+                        <td>@r.Capacite</td>
+                        <td>@((sport ? r.PrixParSeance : r.PrixParNuit).ToString("N2")) MAD</td>
+                        <td class="text-end">
+                            @if (peutReserver)
+                            {
+                                <a asp-controller="Reservations" asp-action="Create"
+                                   asp-route-ressourceId="@r.Id"
+                                   class="btn btn-primary btn-sm">
+                                    @(anonyme ? "Se connecter pour réserver" : "Réserver")
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!peutReserver)
+    {
+        <div class="alert alert-secondary">
+            Seuls les comptes clients peuvent effectuer une réservation.
+        </div>
+    }
+}

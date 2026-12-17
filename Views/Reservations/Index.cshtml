@@ -1,0 +1,162 @@
+﻿@model IEnumerable<ReservationApp.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Mes réservations";
+}
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Mes réservations</h2>
+            <p class="text-muted">
+                Consultez et gérez vos réservations.
+            </p>
+        </div>
+
+        <a asp-controller="Reservations"
+           asp-action="Create"
+           class="btn btn-primary">
+            + Nouvelle réservation
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info text-center p-4">
+            <h5>Aucune réservation pour le moment.</h5>
+            <p>Vous n'avez pas encore effectué de réservation.</p>
+
+            <a asp-controller="Reservations"
+               asp-action="Create"
+               class="btn btn-primary">
+                Effectuer une réservation
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Ressource</th>
+                        <th>Établissement</th>
+                        <th>Dates / Séances</th>
+                        <th>Prix total</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var reservation in Model)
+                    {
+                        <tr>
+                            <td>
+                                @reservation.Ressource?.Nom
+                            </td>
+
+                            <td>
+                                @reservation.Ressource?.Etablissement?.Nom
+                            </td>
+
+                            <td>
+                                @if (reservation.Ressource?.Etablissement?.Type == ReservationApp.Models.TypeEtablissement.SalleSport)
+                                {
+                                    <span class="badge bg-secondary mb-1">
+                                        @reservation.Seances.Count séance(s)
+                                    </span>
+
+                                    <ul class="list-unstyled mb-0 small">
+                                        @foreach (var seance in reservation.Seances.OrderBy(s => s.Date).ThenBy(s => s.HeureDebut))
+                                        {
+                                            <li>
+                                                @seance.Date.ToString("dd/MM/yyyy") :
+                                                @seance.HeureDebut.ToString(@"hh\:mm") - @seance.HeureFin.ToString(@"hh\:mm")
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <div>Du @reservation.DateDebut.ToString("dd/MM/yyyy")</div>
+                                    <div>au @reservation.DateFin.ToString("dd/MM/yyyy")</div>
+                                }
+                            </td>
+
+                            <td>
+                                @reservation.PrixTotal.ToString("N2") MAD
+                            </td>
+
+                            <td>
+                                @switch (reservation.Statut)
+                                {
+                                    case ReservationApp.Models.StatutReservation.EnAttente:
+                                        <span class="badge bg-warning text-dark">
+                                            En attente
+                                        </span>
+                                        break;
+
+                                    case ReservationApp.Models.StatutReservation.Confirmee:
+                                        <span class="badge bg-success">
+                                            Confirmée
+                                        </span>
+                                        break;
+
+                                    case ReservationApp.Models.StatutReservation.Annulee:
+                                        <span class="badge bg-danger">
+                                            Annulée
+                                        </span>
+                                        break;
+                                }
+                            </td>
+
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-id="@reservation.Id"
+                                   class="btn btn-sm btn-info text-white mb-1">
+                                    Détails
+                                </a>
+
+                                @if (reservation.Statut == ReservationApp.Models.StatutReservation.EnAttente)
+                                {
+                                    <form asp-action="Cancel"
+                                          asp-route-id="@reservation.Id"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?');">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger mb-1">
+                                            Annuler
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+
+</div>

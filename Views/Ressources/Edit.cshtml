@@ -1,0 +1,17 @@
+﻿@model Ressource
+@{
+    Etablissement etab = ViewBag.Etablissement;
+    ViewData["Title"] = "Modifier la ressource";
+}
+
+<h1>Modifier la ressource : @etab.Nom</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <partial name="_Form" model="Model" />
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" asp-route-etablissementId="@Model.EtablissementId" class="btn btn-outline-secondary">Annuler</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

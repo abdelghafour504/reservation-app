@@ -1,0 +1,310 @@
+﻿@using ReservationApp.Models
+@model ReservationApp.ViewModels.CreateReservationViewModel
+
+@{
+    ViewData["Title"] = "Nouvelle réservation";
+    var ressources = ViewBag.Ressources as List<Ressource>
+                     ?? new List<Ressource>();
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h3 class="mb-0">Nouvelle réservation</h3>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div asp-validation-summary="All"
+                         class="text-danger mb-3">
+                    </div>
+
+                    <form asp-controller="Reservations"
+                          asp-action="Create"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <!-- Choix de la ressource -->
+                        <div class="mb-4">
+                            <label asp-for="RessourceId"
+                                   class="form-label">
+                                Ressource
+                            </label>
+
+                            <select asp-for="RessourceId"
+                                    id="RessourceId"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    -- Choisir une ressource --
+                                </option>
+
+                                @foreach (var ressource in ressources)
+                                {
+                                    <option value="@ressource.Id"
+                                            data-type="@ressource.Etablissement?.Type">
+                                        @ressource.Nom - @ressource.Etablissement?.Nom
+                                        (@(ressource.Etablissement?.Type == TypeEtablissement.SalleSport
+                                                ? $"{ressource.PrixParSeance} MAD/séance"
+                                                : $"{ressource.PrixParNuit} MAD/nuit"))
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="RessourceId"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <!-- Formulaire hôtel / Riad -->
+                        <div id="hotelFields" style="display:none;">
+
+                            <h5 class="mb-3">Dates du séjour</h5>
+
+                            <div class="mb-3">
+                                <label asp-for="DateDebut"
+                                       class="form-label">
+                                    Date d'arrivée
+                                </label>
+
+                                <input asp-for="DateDebut"
+                                       type="date"
+                                       class="form-control"
+                                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="DateFin"
+                                       class="form-label">
+                                    Date de départ
+                                </label>
+
+                                <input asp-for="DateFin"
+                                       type="date"
+                                       class="form-control"
+                                       min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+                            </div>
+                        </div>
+
+                        <!-- Formulaire salle de sport -->
+                        <div id="sportFields" style="display:none;">
+
+                            <h5 class="mb-3">Séances sportives</h5>
+
+                            <p class="text-muted">
+                                Ajoutez les séances que vous souhaitez réserver.
+                            </p>
+
+                            <div id="seancesContainer">
+
+                                @for (int i = 0; i < Model.Seances.Count; i++)
+                                {
+                                    <div class="seance-row border rounded p-3 mb-3">
+
+                                        <div class="d-flex justify-content-between mb-3">
+                                            <strong>Séance @(i + 1)</strong>
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger remove-seance">
+                                                Supprimer
+                                            </button>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <label class="form-label">Date</label>
+
+                                            <input name="Seances[@i].Date"
+                                                   type="date"
+                                                   value="@Model.Seances[i].Date?.ToString("yyyy-MM-dd")"
+                                                   class="form-control seance-date"
+                                                   min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-2">
+                                                <label class="form-label">Heure de début</label>
+
+                                                <input name="Seances[@i].HeureDebut"
+                                                       type="time"
+                                                       value="@Model.Seances[i].HeureDebut?.ToString(@"hh\:mm")"
+                                                       class="form-control" />
+                                            </div>
+
+                                            <div class="col-md-6 mb-2">
+                                                <label class="form-label">Heure de fin</label>
+
+                                                <input name="Seances[@i].HeureFin"
+                                                       type="time"
+                                                       value="@Model.Seances[i].HeureFin?.ToString(@"hh\:mm")"
+                                                       class="form-control" />
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                }
+
+                            </div>
+
+                            <button type="button"
+                                    id="addSeance"
+                                    class="btn btn-outline-primary mb-3">
+                                + Ajouter une séance
+                            </button>
+
+                            <div class="alert alert-info">
+                                Le prix total sera calculé automatiquement
+                                selon le nombre de séances.
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+
+                            <a asp-controller="Reservations"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                Retour
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Réserver
+                            </button>
+
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const resourceSelect = document.getElementById("RessourceId");
+        const hotelFields = document.getElementById("hotelFields");
+        const sportFields = document.getElementById("sportFields");
+        const seancesContainer = document.getElementById("seancesContainer");
+
+        function toggleFields() {
+            const option = resourceSelect.selectedOptions[0];
+            const type = option ? option.dataset.type : "";
+
+            const isSport = type === "SalleSport";
+
+            hotelFields.style.display =
+                isSport || !type ? "none" : "block";
+
+            sportFields.style.display =
+                isSport ? "block" : "none";
+
+            hotelFields.querySelectorAll("input").forEach(input => {
+                input.disabled = isSport || !type;
+            });
+
+            sportFields.querySelectorAll("input").forEach(input => {
+                input.disabled = !isSport;
+            });
+        }
+
+        resourceSelect.addEventListener("change", toggleFields);
+
+        // Ajouter une séance
+        document.getElementById("addSeance")
+            .addEventListener("click", function () {
+
+                const index = seancesContainer.querySelectorAll(".seance-row").length;
+
+                const row = document.createElement("div");
+
+                row.className = "seance-row border rounded p-3 mb-3";
+
+                row.innerHTML = `
+                            <div class="d-flex justify-content-between mb-3">
+                                <strong>Séance ${index + 1}</strong>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger remove-seance">
+                                    Supprimer
+                                </button>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label">Date</label>
+                                <input name="Seances[${index}].Date"
+                                       type="date"
+                                       class="form-control seance-date"
+                                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <label class="form-label">Heure de début</label>
+                                    <input name="Seances[${index}].HeureDebut"
+                                           type="time"
+                                           class="form-control" />
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label class="form-label">Heure de fin</label>
+                                    <input name="Seances[${index}].HeureFin"
+                                           type="time"
+                                           class="form-control" />
+                                </div>
+                            </div>
+                        `;
+
+                seancesContainer.appendChild(row);
+                toggleFields();
+                updateSeanceNumbers();
+            });
+
+        // Supprimer une séance
+        seancesContainer.addEventListener("click", function (event) {
+
+            if (event.target.classList.contains("remove-seance")) {
+
+                const rows = seancesContainer.querySelectorAll(".seance-row");
+
+                if (rows.length > 1) {
+                    event.target.closest(".seance-row").remove();
+                    renumberSeances();
+                } else {
+                    alert("Vous devez conserver au moins une séance.");
+                }
+            }
+        });
+
+        // Renuméroter les champs après suppression
+        function renumberSeances() {
+
+            const rows = seancesContainer.querySelectorAll(".seance-row");
+
+            rows.forEach((row, index) => {
+
+                row.querySelector("strong").textContent =
+                    `Séance ${index + 1}`;
+
+                row.querySelectorAll("input").forEach(input => {
+
+                    input.name = input.name.replace(
+                        /Seances\[\d+\]/,
+                        `Seances[${index}]`
+                    );
+                });
+            });
+        }
+
+        function updateSeanceNumbers() {
+            renumberSeances();
+        }
+
+        toggleFields();
+    </script>
+}

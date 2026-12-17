@@ -1,0 +1,183 @@
+﻿@model IEnumerable<ReservationApp.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Gestion des réservations";
+}
+
+<div class="container mt-5">
+
+    <h2>Gestion des réservations</h2>
+
+    <p class="text-muted">
+        Consultez et confirmez les réservations des clients.
+    </p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Client</th>
+                    <th>Établissement</th>
+                    <th>Ressource</th>
+                    <th>Dates / Séances</th>
+                    <th>Prix</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">
+                            Aucune réservation disponible.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var reservation in Model)
+                    {
+                        <tr>
+
+                            <td>
+                                @reservation.Client?.Email
+                            </td>
+
+                            <td>
+                                @reservation.Ressource?.Etablissement?.Nom
+                            </td>
+
+                            <td>
+                                @reservation.Ressource?.Nom
+                            </td>
+
+                            <td>
+                                @if (reservation.Ressource?.Etablissement?.Type
+                                    == ReservationApp.Models.TypeEtablissement.SalleSport)
+                                {
+                                    @if (reservation.Seances.Any())
+                                    {
+                                        <ul class="mb-0 ps-3">
+                                            @foreach (var seance in reservation.Seances.OrderBy(s => s.Date))
+                                            {
+                                                <li>
+                                                    <strong>@seance.Date.ToString("dd/MM/yyyy")</strong>
+                                                    <br />
+                                                    @seance.HeureDebut.ToString(@"hh\:mm")
+                                                    -
+                                                    @seance.HeureFin.ToString(@"hh\:mm")
+                                                </li>
+                                            }
+                                        </ul>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Aucune séance
+                                        </span>
+                                    }
+                                }
+                                else
+                                {
+                                    <div>
+                                        <strong>Début :</strong>
+                                        @reservation.DateDebut.ToString("dd/MM/yyyy")
+                                    </div>
+
+                                    <div>
+                                        <strong>Fin :</strong>
+                                        @reservation.DateFin.ToString("dd/MM/yyyy")
+                                    </div>
+                                }
+                            </td>
+
+                            <td>
+                                <strong>
+                                    @reservation.PrixTotal.ToString("N2") MAD
+                                </strong>
+                            </td>
+
+                            <td>
+                                @if (reservation.Statut ==
+                                    ReservationApp.Models.StatutReservation.EnAttente)
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        En attente
+                                    </span>
+                                }
+                                else if (reservation.Statut ==
+                                    ReservationApp.Models.StatutReservation.Confirmee)
+                                {
+                                    <span class="badge bg-success">
+                                        Confirmée
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">
+                                        Annulée
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (reservation.Statut ==
+                                    ReservationApp.Models.StatutReservation.EnAttente)
+                                {
+                                    <form asp-action="Confirmer"
+                                          asp-route-id="@reservation.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Confirmer cette réservation ?');">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn btn-success btn-sm">
+                                            <i class="bi bi-check-circle"></i>
+                                            Confirmer
+                                        </button>
+
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        Aucune action
+                                    </span>
+                                }
+                            </td>
+
+                        </tr>
+                    }
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

@@ -1,0 +1,38 @@
+﻿@model IEnumerable<Etablissement>
+@{
+    ViewData["Title"] = "Mes établissements";
+}
+
+<h1>Mes établissements</h1>
+
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger">@TempData["Erreur"]</div>
+}
+
+<p><a asp-action="Create" class="btn btn-primary">Ajouter un établissement</a></p>
+
+<table class="table align-middle">
+    <thead>
+        <tr><th>Nom</th><th>Type</th><th>Ville</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td>@e.Nom</td>
+                <td>@e.Type</td>
+                <td>@e.Ville</td>
+                <td class="text-end">
+                    <a asp-controller="Ressources" asp-action="Index" asp-route-etablissementId="@e.Id"
+                       class="btn btn-sm btn-outline-primary">Ressources</a>
+                    <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                    <form asp-action="Delete" asp-route-id="@e.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Supprimer cet établissement ?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

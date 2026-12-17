@@ -1,0 +1,57 @@
+﻿@model ReservationApp.Models.Ressource
+
+@using ReservationApp.Models
+
+@{
+    Etablissement etab = ViewBag.Etablissement;
+    bool estSalleSport = etab.Type == TypeEtablissement.SalleSport;
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Nom" class="form-label">Nom de la ressource</label>
+    <input asp-for="Nom" class="form-control" />
+    <span asp-validation-for="Nom" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Capacite" class="form-label">Capacité</label>
+    <input asp-for="Capacite" class="form-control" />
+    <span asp-validation-for="Capacite" class="text-danger"></span>
+</div>
+
+@if (estSalleSport)
+{
+    <div class="mb-3">
+        <label asp-for="PrixParSeance" class="form-label">
+            Prix par séance (MAD)
+        </label>
+
+        <input asp-for="PrixParSeance"
+               class="form-control"
+               type="number"
+               min="0"
+               step="0.01" />
+
+        <span asp-validation-for="PrixParSeance"
+              class="text-danger"></span>
+    </div>
+}
+else
+{
+    <div class="mb-3">
+        <label asp-for="PrixParNuit" class="form-label">
+            Prix par nuit (MAD)
+        </label>
+
+        <input asp-for="PrixParNuit"
+               class="form-control"
+               type="number"
+               min="0"
+               step="0.01" />
+
+        <span asp-validation-for="PrixParNuit"
+              class="text-danger"></span>
+    </div>
+}

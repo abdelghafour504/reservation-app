@@ -1,0 +1,82 @@
+﻿@model List<ReservationApp.ViewModels.UtilisateurViewModel>
+
+@{
+    ViewData["Title"] = "Utilisateurs";
+}
+
+<p>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">&larr; Tableau de bord</a>
+</p>
+
+<h1 class="h2 mb-3">Utilisateurs</h1>
+
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success">@TempData["Succes"]</div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger">@TempData["Erreur"]</div>
+}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Établissements</th>
+                <th>Réservations</th>
+                <th class="text-end">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td>@u.Email</td>
+                    <td>
+                        @if (u.Role == "Admin")
+                        {
+                            <span class="badge bg-dark">Administrateur</span>
+                        }
+                        else if (u.Role == "Gerant")
+                        {
+                            <span class="badge bg-primary">Gérant</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Client</span>
+                        }
+                    </td>
+                    <td>@u.NbEtablissements</td>
+                    <td>@u.NbReservations</td>
+                    <td class="text-end">
+                        @if (u.Role == "Client")
+                        {
+                            <form asp-action="ChangerRole" method="post" class="d-inline"
+                                  onsubmit="return confirm('Promouvoir cet utilisateur en gérant ?');">
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <input type="hidden" name="role" value="Gerant" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Promouvoir en gérant</button>
+                            </form>
+                        }
+                        else if (u.Role == "Gerant")
+                        {
+                            <form asp-action="ChangerRole" method="post" class="d-inline"
+                                  onsubmit="return confirm('Repasser cet utilisateur en client ?');">
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <input type="hidden" name="role" value="Client" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Repasser en client</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">Non modifiable</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

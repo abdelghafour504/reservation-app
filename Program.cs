@@ -33,6 +33,7 @@ else
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -48,6 +49,10 @@ app.MapRazorPages()
 // Création des rôles et des comptes de test au démarrage
 using (var scope = app.Services.CreateScope())
 {
+    // Applique les migrations (crée/met à jour app.db si besoin)
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+
     await SeedData.InitialiserAsync(scope.ServiceProvider);
 }
 

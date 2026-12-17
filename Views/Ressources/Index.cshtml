@@ -1,0 +1,129 @@
+﻿@model IEnumerable<ReservationApp.Models.Ressource>
+
+@using ReservationApp.Models
+
+@{
+    Etablissement etab = ViewBag.Etablissement;
+    ViewData["Title"] = "Ressources";
+
+    bool estSalleSport = etab.Type == TypeEtablissement.SalleSport;
+}
+
+<h1>Ressources : @etab.Nom</h1>
+
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Erreur"]
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<p>
+    <a asp-action="Create"
+       asp-route-etablissementId="@etab.Id"
+       class="btn btn-primary">
+        Ajouter une ressource
+    </a>
+
+    <a asp-controller="Etablissements"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Retour
+    </a>
+</p>
+
+<div class="table-responsive">
+
+    <table class="table table-bordered table-hover align-middle">
+
+        <thead class="table-light">
+            <tr>
+                <th>Nom</th>
+                <th>Capacité</th>
+
+                @if (estSalleSport)
+                {
+                    <th>Prix par séance (MAD)</th>
+                }
+                else
+                {
+                    <th>Prix par nuit (MAD)</th>
+                }
+
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="4" class="text-center text-muted">
+                        Aucune ressource disponible.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var r in Model)
+                {
+                    <tr>
+
+                        <td>@r.Nom</td>
+
+                        <td>@r.Capacite</td>
+
+                        <td>
+                            @if (estSalleSport)
+                            {
+                                @r.PrixParSeance.ToString("N2")
+                            }
+                            else
+                            {
+                                @r.PrixParNuit.ToString("N2")
+                            }
+                            MAD
+                        </td>
+
+                        <td class="text-end">
+
+                            <a asp-action="Edit"
+                               asp-route-id="@r.Id"
+                               class="btn btn-sm btn-outline-secondary">
+                                Modifier
+                            </a>
+
+                            <form asp-action="Delete"
+                                  asp-route-id="@r.Id"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Supprimer cette ressource ?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+                                    Supprimer
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+                }
+            }
+
+        </tbody>
+
+    </table>
+
+</div>

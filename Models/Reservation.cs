@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 
 namespace ReservationApp.Models;
@@ -19,7 +20,11 @@ public class Reservation
     [DataType(DataType.Date)]
     public DateTime DateFin { get; set; }
 
-    public StatutReservation Statut { get; set; } = StatutReservation.EnAttente;
+    public StatutReservation Statut { get; set; }
+        = StatutReservation.EnAttente;
 
     public decimal PrixTotal { get; set; }
+
+    // Plusieurs séances peuvent appartenir à une réservation
+    public List<Seance> Seances { get; set; } = new();
 }

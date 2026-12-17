@@ -29,3 +29,174 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* ===================== CHARTE GRAPHIQUE : bleu / blanc / noir ===================== */
+:root {
+    --bleu: #1E5EFF;
+    --bleu-hover: #1748CC;
+    --bleu-fonce: #0B2A6F;
+    --bleu-clair: #E8F0FF;
+    --blanc: #FFFFFF;
+    --gris-fond: #F5F7FA;
+    --noir: #111827;
+    --gris-texte: #6B7280;
+    --bordure: #E5E7EB;
+    /* Remplace le bleu Bootstrap par celui de la charte */
+    --bs-primary: #1E5EFF;
+    --bs-primary-rgb: 30, 94, 255;
+    --bs-primary-bg-subtle: #E8F0FF;
+    --bs-primary-text-emphasis: #0B2A6F;
+    --bs-link-color: #1E5EFF;
+    --bs-link-color-rgb: 30, 94, 255;
+    --bs-link-hover-color: #1748CC;
+    --bs-link-hover-color-rgb: 23, 72, 204;
+    --bs-body-color: #111827;
+    --bs-body-bg: #FFFFFF;
+    --bs-border-color: #E5E7EB;
+    --bs-secondary-rgb: 55, 65, 81;
+    /* Couleurs de statut des réservations */
+    --bs-success-rgb: 22, 163, 74; /* Confirmée  */
+    --bs-warning-rgb: 245, 158, 11; /* En attente */
+    --bs-danger-rgb: 220, 38, 38; /* Annulée    */
+}
+
+/* ---------- Typographie ---------- */
+body {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    color: var(--noir);
+    background: var(--blanc);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    color: var(--bleu-fonce);
+}
+
+/* Titres placés sur fond coloré : restent blancs */
+.text-white :is(h1, h2, h3, h4, h5, h6) {
+    color: inherit;
+}
+
+.navbar-brand {
+    font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    font-weight: 700;
+}
+
+.text-muted {
+    color: var(--gris-texte) !important;
+}
+
+/* ---------- Barre de navigation ---------- */
+.app-navbar {
+    background-color: var(--bleu-fonce);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+
+    .app-navbar .navbar-brand {
+        color: #fff;
+        letter-spacing: .3px;
+    }
+
+    .app-navbar .nav-link,
+    .app-navbar .text-dark {
+        color: rgba(255, 255, 255, .85) !important;
+    }
+
+        .app-navbar .nav-link:hover,
+        .app-navbar .text-dark:hover {
+            color: #fff !important;
+        }
+
+/* ---------- Boutons ---------- */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--bleu);
+    --bs-btn-border-color: var(--bleu);
+    --bs-btn-hover-bg: var(--bleu-hover);
+    --bs-btn-hover-border-color: var(--bleu-hover);
+    --bs-btn-active-bg: #1240B3;
+    --bs-btn-active-border-color: #1240B3;
+    --bs-btn-disabled-bg: var(--bleu);
+    --bs-btn-disabled-border-color: var(--bleu);
+    --bs-btn-focus-shadow-rgb: 30, 94, 255;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--bleu);
+    --bs-btn-border-color: var(--bleu);
+    --bs-btn-hover-bg: var(--bleu);
+    --bs-btn-hover-border-color: var(--bleu);
+    --bs-btn-active-bg: var(--bleu-hover);
+    --bs-btn-active-border-color: var(--bleu-hover);
+    --bs-btn-focus-shadow-rgb: 30, 94, 255;
+}
+
+/* Bouton « Détails » : bleu nuit au lieu du cyan */
+.btn-info {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--bleu-fonce);
+    --bs-btn-border-color: var(--bleu-fonce);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #081F54;
+    --bs-btn-hover-border-color: #081F54;
+}
+
+/* ---------- Cartes ---------- */
+.card {
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+    .card.h-100.shadow-sm {
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+        .card.h-100.shadow-sm:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 .5rem 1.25rem rgba(11, 42, 111, .15) !important;
+        }
+
+/* ---------- Formulaires ---------- */
+.form-control, .form-select {
+    background-color: var(--gris-fond);
+    border-color: var(--bordure);
+    border-radius: 8px;
+}
+
+    .form-control:focus, .form-select:focus {
+        background-color: #fff;
+        border-color: var(--bleu);
+        box-shadow: 0 0 0 .2rem rgba(30, 94, 255, .2);
+    }
+
+/* ---------- Tableaux et alertes ---------- */
+.table-light {
+    --bs-table-bg: var(--bleu-clair);
+    --bs-table-color: var(--bleu-fonce);
+    --bs-table-border-color: var(--bordure);
+}
+
+.alert-info {
+    --bs-alert-bg: var(--bleu-clair);
+    --bs-alert-color: var(--bleu-fonce);
+    --bs-alert-border-color: #C9DBFF;
+}
+
+/* ---------- Bandeau d'accueil et pied de page ---------- */
+.hero {
+    background: linear-gradient(135deg, var(--bleu-fonce) 0%, var(--bleu) 100%);
+}
+
+.footer {
+    background-color: var(--noir);
+    color: #D1D5DB !important;
+    border-top: 0 !important;
+}
+
+    .footer a {
+        color: #fff;
+    }

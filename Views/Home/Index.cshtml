@@ -1,8 +1,124 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model IEnumerable<Etablissement>
+@using ReservationApp.Models
+
+@{
+    ViewData["Title"] = "Accueil";
+
+    string q = ViewBag.Q as string ?? "";
+    string ville = ViewBag.Ville as string ?? "";
+    string typeChoisi = ViewBag.Type as string ?? "";
+    bool rechercheActive = q != "" || ville != "" || typeChoisi != "";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Bandeau d'accueil + recherche -->
+<div class="p-4 p-md-5 mb-4 rounded-3 hero text-white">
+    <h1 class="display-6 fw-bold">Réservez à Marrakech</h1>
+    <p class="lead mb-4">Riads, hôtels et salles de sport : trouvez et réservez en quelques clics.</p>
+
+    <form method="get" asp-controller="Home" asp-action="Index" class="row g-2">
+        <div class="col-md-4">
+            <input type="text" name="q" value="@q" class="form-control"
+                   placeholder="Nom, description, chambre..." />
+        </div>
+
+        <div class="col-md-3">
+            <input type="text" name="ville" value="@ville" class="form-control"
+                   placeholder="Ville" />
+        </div>
+
+        <div class="col-md-3">
+            <select name="type" class="form-select">
+                <option value="">Tous les types</option>
+                @foreach (var t in Enum.GetValues<TypeEtablissement>())
+                {
+                    <option value="@t" selected="@(typeChoisi == t.ToString())">@t.Libelle()</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-light fw-semibold">Rechercher</button>
+        </div>
+    </form>
 </div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">
+        @(rechercheActive ? "Résultats" : "Nos établissements")
+        <span class="text-muted fs-6">(@Model.Count())</span>
+    </h2>
+
+    @if (rechercheActive)
+    {
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Effacer les filtres</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Aucun établissement ne correspond à votre recherche.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+        @foreach (var e in Model)
+        {
+            bool sport = e.Type == TypeEtablissement.SalleSport;
+            decimal? prixMin = e.Ressources.Any()
+                ? e.Ressources.Min(r => sport ? r.PrixParSeance : r.PrixParNuit)
+                : (decimal?)null;
+
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0">
+
+                    @if (!string.IsNullOrWhiteSpace(e.PhotoUrl))
+                    {
+                        <img src="@e.PhotoUrl" class="card-img-top" alt="@e.Nom"
+                             style="height:180px; object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div class="bg-primary-subtle d-flex align-items-center justify-content-center"
+                             style="height:180px;">
+                            <span class="display-3 fw-bold text-primary">
+                                @(e.Nom.Length > 0 ? e.Nom.Substring(0, 1).ToUpper() : "?")
+                            </span>
+                        </div>
+                    }
+
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-2">
+                            <span class="badge bg-primary">@e.Type.Libelle()</span>
+                            <span class="text-muted small ms-1">@e.Ville</span>
+                        </div>
+
+                        <h3 class="h5 card-title">@e.Nom</h3>
+
+                        <p class="card-text text-muted small">
+                            @(string.IsNullOrWhiteSpace(e.Description)
+                                ? "Aucune description."
+                                : (e.Description.Length > 110 ? e.Description.Substring(0, 110) + "…" : e.Description))
+                        </p>
+
+                        <div class="mt-auto">
+                            @if (prixMin.HasValue)
+                            {
+                                <p class="mb-2 fw-semibold">
+                                    À partir de @prixMin.Value.ToString("N2") MAD
+                                    <span class="text-muted fw-normal small">/ @(sport ? "séance" : "nuit")</span>
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="mb-2 text-muted small">Aucune ressource disponible</p>
+                            }
+
+                            <a asp-action="Details" asp-route-id="@e.Id"
+                               class="btn btn-outline-primary w-100">Voir les détails</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

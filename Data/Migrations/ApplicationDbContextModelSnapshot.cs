@@ -15,7 +15,7 @@ namespace ReservationApp.Data.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.13");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
@@ -304,11 +304,39 @@ namespace ReservationApp.Data.Migrations
                     b.Property<double>("PrixParNuit")
                         .HasColumnType("REAL");
 
+                    b.Property<double>("PrixParSeance")
+                        .HasColumnType("REAL");
+
                     b.HasKey("Id");
 
                     b.HasIndex("EtablissementId");
 
                     b.ToTable("Ressources");
+                });
+
+            modelBuilder.Entity("ReservationApp.Models.Seance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeSpan>("HeureDebut")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeSpan>("HeureFin")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ReservationId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReservationId");
+
+                    b.ToTable("Seances");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -403,9 +431,25 @@ namespace ReservationApp.Data.Migrations
                     b.Navigation("Etablissement");
                 });
 
+            modelBuilder.Entity("ReservationApp.Models.Seance", b =>
+                {
+                    b.HasOne("ReservationApp.Models.Reservation", "Reservation")
+                        .WithMany("Seances")
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Reservation");
+                });
+
             modelBuilder.Entity("ReservationApp.Models.Etablissement", b =>
                 {
                     b.Navigation("Ressources");
+                });
+
+            modelBuilder.Entity("ReservationApp.Models.Reservation", b =>
+                {
+                    b.Navigation("Seances");
                 });
 
             modelBuilder.Entity("ReservationApp.Models.Ressource", b =>
